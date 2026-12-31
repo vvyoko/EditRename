@@ -166,7 +166,18 @@ class log
             s := ""
             for i in this.list
                 s .= i[1] "<-->" i[2] "`n"
-            FileAppend(s, this.log)
+            if FileExist(this.log)
+            {
+                f := FileOpen(this.log, "r", "UTF-8-RAW")
+                hasBom := f.Read(1) = Chr(0xFEFF)
+                f.Close()
+                if hasBom
+                    FileAppend(s, this.log, "UTF-8")
+                else
+                    FileWrite(FileRead(this.log) s, this.log)
+            }
+            else
+                FileAppend(s, this.log, "UTF-8")
             FileWrite(s, this.logLast)
             this.list := []
         }
@@ -2781,9 +2792,7 @@ MoreGui(tab := 1)
         if !DirExist(action.dir)
             DirCreate(action.dir)
 
-        f := FileOpen(action.dir nameSafe, "w")
-        f.Write(Trim(acEdit.Value, "`n"))
-        f.Close()
+        FileWrite(Trim(acEdit.Value, "`n"), action.dir nameSafe)
 
         ; if ctrl = "执"
         ; {
